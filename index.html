@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AnesAgent</title>
+<meta name="theme-color" content="#1597e5">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AnesAgent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  clinical, calm, quick — a tool used mid-shift with gloves just off
+   IDEA   the drug-stock card on the fridge door: code, name, a big remaining count
+   PICTURE the live list itself, the mascot only as the app's face in the header
+   COLOUR mascot sky-blue field, white cards, navy ink, red only for "หมด/ใกล้หมด"
+   TYPE   IBM Plex Sans Thai; big tabular numbers; LAYOUT one column, bottom tab bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef6fc,#0b1520);--card:light-dark(#fff,#132232);--ink:light-dark(#0d2a44,#e6f1fa);--mute:light-dark(#5b7286,#8fa6ba);
+--line:light-dark(#d8e6f1,#223548);--blue:#1597e5;--blue2:light-dark(#0b6fb0,#5cc0ff);--soft:light-dark(#e1f1fc,#16324a);
+--red:light-dark(#d93025,#ff7a6e);--redsoft:light-dark(#fde8e6,#3a1c1a);--amber:light-dark(#b26a00,#ffc15c);--ambersoft:light-dark(#fff3dc,#3a2c12);
+--green:light-dark(#137a43,#58d68d);--greensoft:light-dark(#e3f6eb,#143222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+html{font:-apple-system-body;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.inp,.search,select,textarea{font-size:max(16px,1rem)!important}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.list{container-type:inline-size}
+.sheet-h>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.stats .stat span{overflow-wrap:anywhere;line-height:1.25}
+body{background:var(--bg);color:var(--ink);font:1rem/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(5.2rem + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+header.top{background:linear-gradient(115deg,#5fd3f8 0%,#1aa0ea 30%,#2563e0 65%,#4b3cc4 100%);color:#fff;padding:calc(12px + env(safe-area-inset-top)) max(4vw,14px) 16px;position:sticky;top:0;z-index:5;overflow:hidden;isolation:isolate;box-shadow:0 4px 16px rgba(21,90,180,.22)}
+header.top::before{content:"";position:absolute;z-index:-1;width:20rem;height:20rem;border-radius:50%;right:-7rem;top:-9rem;background:rgba(255,255,255,.17)}
+header.top::after{content:"";position:absolute;z-index:-1;width:9rem;height:9rem;border-radius:50%;left:-3rem;bottom:-5rem;background:rgba(255,255,255,.08)}
+.brand img{box-shadow:0 4px 12px rgba(10,40,90,.25);padding:2px}
+.rf{flex:none;width:2.9rem;height:2.9rem;border-radius:14px;border:0;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center}
+.rf svg{width:1.4rem;height:1.4rem}.rf.spin svg{animation:sp .8s linear infinite}
+.seg{background:rgba(255,255,255,.18);backdrop-filter:blur(4px)}
+.seg button.on{color:#1f6fe0;box-shadow:0 2px 8px rgba(10,40,90,.18)}
+.brand{display:flex;align-items:center;gap:10px;max-width:900px;margin:0 auto}
+.brand img{width:44px;height:44px;border-radius:12px;background:#fff}
+.brand h1{font-size:1.3125rem;line-height:1.1;margin:0;font-weight:700}
+.brand small{display:block;font-size:0.8125rem;opacity:.9;font-weight:400}
+.brand .who{margin-left:auto;background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:999px;padding:6px 12px;font-size:0.8125rem;max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.2);border-radius:12px;padding:4px;margin-top:12px}
+.seg button{flex:1;border:0;background:transparent;color:#fff;border-radius:9px;padding:8px 6px;font-weight:600;min-height:40px}
+.seg button.on{background:#fff;color:var(--blue2)}
+main{max-width:900px;margin:0 auto;padding:14px max(4vw,14px)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip svg{width:16px;height:16px}
+.search{flex:1 1 180px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;min-height:42px;font-size:1rem}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:1.5rem;line-height:1.1}
+.stat span{font-size:0.8125rem;color:var(--mute)}
+.stat.warn b{color:var(--red)}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 12px;text-align:left;width:100%}
+.row .code{font-size:0.8125rem;color:var(--mute);font-weight:600;width:3.4em}
+.row .nm{font-weight:600;line-height:1.3}
+.row .nm small{display:block;font-weight:400;color:var(--mute);font-size:0.8125rem}
+.row .q{font-size:1.625rem;font-weight:700;text-align:right;min-width:2.2em}
+.row.low{border-color:var(--amber)}.row.low .q{color:var(--amber)}
+.row.zero{border-color:var(--red);background:var(--redsoft)}.row.zero .q{color:var(--red)}
+.use{border:0;background:var(--blue);color:#fff;border-radius:11px;min-width:64px;min-height:44px;font-weight:700;padding:0 10px}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tabs button{border:0;background:none;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:0.8125rem;color:var(--mute);min-height:60px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--blue2);font-weight:700}
+h2{font-size:1.375rem;margin:4px 0 12px;line-height:1.2}
+h3{font-size:1.0625rem;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.field{display:grid;gap:4px;margin-bottom:12px}
+.field label{font-size:0.875rem;color:var(--mute);font-weight:600}
+.inp{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:46px;font-size:1rem}
+.btn{border:0;border-radius:12px;min-height:48px;padding:0 18px;font-weight:700;background:var(--blue);color:#fff}
+.btn.ghost{background:var(--soft);color:var(--blue2)}
+.btn.red{background:var(--red);color:#fff}
+.btn.block{width:100%}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns .btn{flex:1 1 140px}
+.qtyrow{display:flex;align-items:center;gap:.6rem}
+.qtyin{flex:1;text-align:center;font-size:max(16px,1.9rem)!important;font-weight:700;min-height:3.4rem;padding:.3rem .6rem}
+.qunit{font-weight:600;color:var(--mute);flex:none;max-width:40%}
+.overlay{position:fixed;inset:0;background:rgba(5,20,35,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:20px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.sheet-h h3{margin:0;font-size:1.25rem;line-height:1.25}
+.sheet-h .x{margin-left:auto;border:0;background:var(--soft);border-radius:50%;width:40px;height:40px;font-size:1.25rem;flex:none}
+.balbig{display:flex;align-items:baseline;gap:8px;background:var(--soft);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.balbig b{font-size:2.25rem;line-height:1}
+.tabs2{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs2 button{border:0;background:none;border-radius:9px;min-height:42px;font-weight:600}
+.tabs2 button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}
+.tx .meta{font-size:0.8125rem;color:var(--mute)}
+.tx.void{opacity:.45}.tx.void .nm{text-decoration:line-through}
+.badge{font-size:0.8125rem;font-weight:700;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.b-IN{background:var(--greensoft);color:var(--green)}.b-OUT{background:var(--soft);color:var(--blue2)}.b-ADJ{background:var(--ambersoft);color:var(--amber)}
+.tq{font-weight:700;font-size:1.125rem;white-space:nowrap}
+.vx{border:0;background:none;color:var(--mute);font-size:0.8125rem;text-decoration:underline;padding:4px}
+.daybar{font-size:0.8125rem;font-weight:700;color:var(--mute);margin:14px 0 2px}
+.scroll{overflow-x:auto}
+table.rep{width:100%;border-collapse:collapse;font-size:0.9375rem;background:var(--card)}
+.rep th,.rep td{border:1px solid var(--line);padding:7px 8px}
+.rep th{background:var(--soft);font-size:0.8125rem;white-space:nowrap}
+.rep td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rep td.c{font-weight:700}
+.rep-head{margin:6px 0 10px}
+.rep-head b{font-size:1.125rem}
+.sign{display:none}
+.banner{background:var(--ambersoft);color:var(--amber);border-radius:12px;padding:8px 12px;font-size:0.875rem;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:calc(5.8rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:40;font-weight:600;max-width:90vw;text-align:center}
+.toast.err{background:var(--red);color:#fff}
+.loading{position:fixed;inset:0;background:rgba(5,20,35,.25);z-index:30;display:grid;place-items:center}
+.spin{width:44px;height:44px;border-radius:50%;border:5px solid #fff;border-top-color:var(--blue);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.setrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;min-height:52px}
+.setrow span{flex:1}.setrow small{color:var(--mute)}
+.cnt{display:grid;grid-template-columns:minmax(0,1fr) 5.6rem;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.cnt input{text-align:center;font-weight:700}
+.cnt .diff{font-size:0.8125rem}
+.muted{color:var(--mute);font-size:0.875rem}
+@media(max-width:420px){.row{grid-template-columns:minmax(0,1fr) auto auto}.row .code{display:none}.row .q{font-size:1.5rem}}
+
+.stats .stat{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.stat.on{border:2px solid var(--blue2);box-shadow:0 2px 8px rgba(21,151,229,.18)}
+.stat.sLow b{color:var(--amber)}.stat.sZero b{color:var(--red)}
+#q.search{width:100%;margin-bottom:10px}
+.gchips .chip{min-height:46px;padding:8px 16px}
+.chip .cn{font-weight:500;opacity:.75}
+.chip.cg-cold{border-color:#9fd3f5;color:var(--blue2)}.chip.cg-box{border-color:#e7c48a;color:var(--amber)}
+.chip.cg-cold.on{background:var(--blue2);border-color:var(--blue2);color:#fff}.chip.cg-box.on{background:var(--amber);border-color:var(--amber);color:#fff}
+.sechead{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--mute);margin:16px 2px 8px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}.dot.g-cold{background:var(--blue)}.dot.g-box{background:var(--amber)}
+.box{display:grid;grid-template-columns:minmax(4.6rem,auto) minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:16px;padding:12px 12px 12px 12px}
+.box.g-box{border-left-color:var(--amber)}
+.qb{border-radius:12px;text-align:center;padding:8px 4px;line-height:1.1}
+.qb b{display:block;font-size:1.75rem}.qb span{font-size:0.8125rem}
+.qb-ok{background:var(--greensoft);color:var(--green)}.qb-low{background:var(--ambersoft);color:var(--amber)}.qb-zero{background:var(--redsoft);color:var(--red)}
+.box .nm{font-weight:600;font-size:1.0625rem;line-height:1.3}
+.box .nm small{display:block;font-weight:400;color:var(--mute);font-size:0.875rem;margin-top:2px}
+.mg{border:0;background:var(--blue2);color:#fff;border-radius:12px;min-height:46px;padding:0 16px;font-weight:700}
+
+/* --- ขนาดตัวอักษรเทียบ UroStock --- */
+.brand img{width:3.6rem;height:3.6rem;border-radius:16px}
+.brand h1{font-size:1.55rem}
+.brand small{font-size:1rem}
+.brand .who{font-size:.95rem;padding:.4rem .8rem}
+.seg button{font-size:1.15rem;min-height:2.8rem}
+.banner{font-size:1rem;line-height:1.55;padding:.8rem 1rem}
+.stat{padding:.7rem .9rem}
+.stat b{font-size:1.85rem}
+.stats .stat span{font-size:1rem}
+.search{font-size:max(16px,1.1rem)!important;min-height:3.1rem}
+.gchips .chip{font-size:1.12rem;min-height:3rem;padding:.5rem 1.1rem}
+.chip svg{width:1.1rem;height:1.1rem}
+.sechead{font-size:1.1rem}
+.box{padding:.85rem;gap:1rem}
+.qb{padding:.55rem .3rem}
+.qb b{font-size:1.85rem}
+.qb span{font-size:1rem}
+.box .nm{font-size:1.2rem;line-height:1.3}
+.box .nm small{font-size:1rem}
+.mg{font-size:1.12rem;min-height:3rem;padding:0 1.1rem}
+nav.tabs button{font-size:1rem;min-height:4.2rem}
+nav.tabs button svg{width:1.8rem;height:1.8rem}
+h2{font-size:1.5rem}
+h3{font-size:1.2rem}
+.sheet-h h3{font-size:1.4rem}
+.sheet-h .muted,.muted{font-size:1rem}
+.field label{font-size:1rem}
+.balbig b{font-size:2.4rem}
+.balbig span{font-size:1.05rem}
+.tabs2 button{font-size:1.1rem;min-height:2.8rem}
+.btn{font-size:1.1rem;min-height:3.1rem}
+.qunit{font-size:1.1rem}
+.tx .nm{font-size:1.1rem}
+.tx .meta{font-size:.95rem}
+.badge{font-size:.9rem}
+.tq{font-size:1.25rem}
+.vx{font-size:.95rem}
+.daybar{font-size:1rem}
+.chip{font-size:1.05rem}
+table.rep{font-size:1rem}
+.rep th{font-size:.9rem}
+.rep-head b{font-size:1.25rem}
+.setrow{font-size:1.1rem}.setrow small{font-size:.95rem}
+.toast{font-size:1.05rem}
+body{padding-bottom:calc(5.8rem + env(safe-area-inset-bottom))}
+.toast{bottom:calc(6.4rem + env(safe-area-inset-bottom))}
+.brand>div{flex:1;min-width:0}
+.brand h1,.brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .who{max-width:30%;flex:none}
+.stats{gap:.5rem}
+.stat{padding:.6rem .7rem}
+.stats .stat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+@container (max-width:20rem){.box{grid-template-columns:minmax(4.4rem,auto) minmax(0,1fr)}.box .mg{grid-column:1/-1;width:100%}}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff;color:#000;padding:0;font-size:0.75rem}
+ header.top,nav.tabs,.noprint,.toast{display:none!important}
+ main{max-width:none;padding:0}
+ .rep th,.rep td{border:1px solid #444;padding:4px 6px}.rep th{background:#eee}
+ table.rep{font-size:0.75rem;background:#fff}
+ .repsec{break-inside:auto;margin-bottom:14px}
+ .sign{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px;text-align:center;font-size:0.75rem}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icons/icon-96.png" alt="">
+    <div><h1>AnesAgent</h1><small>สต็อกยาสำรอง กลุ่มงานวิสัญญี</small></div>
+    <button class="who" id="who" hidden></button>
+    <button class="rf" id="rf" aria-label="โหลดข้อมูลใหม่"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+  </div>
+  <div class="seg" id="floorSeg">
+    <button data-f="5">ชั้น 5</button><button data-f="6">ชั้น 6</button>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav class="tabs" id="tabs">
+  <button data-v="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg>คลังยา</button>
+  <button data-v="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ประวัติ</button>
+  <button data-v="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>รายงาน</button>
+  <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>ตั้งค่า</button>
+</nav>
+<div id="modalRoot"></div>
+
+<script>
+{
+/* ====== ตั้งค่า: วาง URL ของ Google Apps Script Web App ตรงนี้ (หรือกรอกในหน้า ตั้งค่า) ====== */
+const DEFAULT_API_URL = '';
+const APP_VER = '1.4.0';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const TEAM = 'ทีมผู้รับผิดชอบ';
+const GROUPS = { cold: 'ยาเย็น', box: 'ยากล่อง' };
+const TYPES = { IN: 'รับเข้า', OUT: 'ใช้ไป', ADJ: 'ปรับยอด' };
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_MF = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const thisYM = () => today().slice(0, 7);
+const thDate = s => { if (!s) return ''; const [y, m, d] = s.slice(0, 10).split('-'); return +d + ' ' + TH_M[+m - 1] + ' ' + String(+y + 543).slice(2); };
+const thTime = iso => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const thMonth = ym => { const [y, m] = ym.split('-'); return TH_MF[+m - 1] + ' ' + (+y + 543); };
+
+/* ====== รายการยาเริ่มต้น (แก้ไขได้ในหน้า ตั้งค่า > จัดการรายการยา) ====== */
+const COLD = [['A001','Propofol','vial'],['A002','S.Choline','amp'],['A003','Cisatracurium','amp'],['A004','Esmeron','vial'],['A006','Etomidate','amp'],['A007','Duratocin','amp'],['A008','Oxytocin','amp'],['A009','Methergin','amp'],['A010','0.5% Heavy Marcaine','amp'],['A011','0.5% Isobaric Marcaine','vial'],['A012','1% Xylocaine c Adr 1:200,000','vial'],['A013','2% Xylocaine c Adr 1:200,000','vial'],['A014','Fat Emulsion','ขวด'],['A015','Nalador','amp']];
+const BOX = [['1% Xylocaine (50 ml)','vial'],['2% Xylocaine (50 ml)','vial'],['0.5% Bupivacaine (20 ml)','vial'],['10% Xylocaine spray','ขวด'],['CPM','amp'],['Dexamethasone','amp'],['50% Glucose (50 ml)','vial'],['Hydrocortisone sodium','vial'],['Lasix (20 mg)','amp'],['Naloxone','amp'],['Transamine','amp'],['Vitamin K','amp'],['Adrenaline','amp'],['Levophed','amp'],['10% Calcium Gluconate','amp'],['Dobutamine','vial'],['Dopamine','amp'],['Nicardipine','amp'],['7.5% NaHCO3','amp'],['Heparin','vial'],['Atropine','amp'],['Glycopyrrolate','amp'],['Neostigmine','amp'],['Plasil','amp'],['Ondansetron','amp'],['Ventolin Neb','nebule'],['Ventolin MDI','อัน'],['Berodual Neb','nebule'],['Berodual MDI','อัน'],['Paracetamol','amp'],['Buscopan','amp'],['KY-jelly','หลอด'],['Eye ointment','หลอด'],['Thiopental','vial'],['Precedex','vial'],['Sterile gel','ซอง'],['Sevoflurane','ขวด'],['Desflurane','ขวด']];
+function seedItems() {
+  const out = [];
+  for (const f of ['5', '6']) {
+    COLD.forEach(([code, name, unit], i) => out.push({ id: f + '-cold-' + code, floor: f, group: 'cold', code, name, unit, min: 0, order: i + 1, active: true }));
+    BOX.forEach(([name, unit], i) => { const code = 'B' + String(i + 1).padStart(3, '0'); out.push({ id: f + '-box-' + code, floor: f, group: 'box', code, name, unit, min: 0, order: i + 1, active: true }); });
+  }
+  return out;
+}
+const defaultConfig = () => ({ rooms: { '5': ['Endo1','Endo2','501','502','503','504','505','506','507','RR','Colon'], '6': ['601','602','603','604','605','606','607','RR'] } });
+
+/* ====== ตรรกะคำนวณ (ชุดเดียวกับใน Code.gs) ====== */
+const delta = t => t.type === 'IN' ? +t.qty : t.type === 'OUT' ? -t.qty : +t.qty;
+function calcBalances(tx) { const b = {}; for (const t of tx) { if (t.void) continue; b[t.itemId] = (b[t.itemId] || 0) + delta(t); } return b; }
+function calcReport(items, tx, ym) {
+  const start = ym + '-01', rows = {};
+  for (const it of items) rows[it.id] = { itemId: it.id, open: 0, inQ: 0, outQ: 0, adj: 0, close: 0, moved: false };
+  for (const t of tx) {
+    if (t.void || !rows[t.itemId]) continue;
+    const r = rows[t.itemId], d = String(t.date);
+    if (d < start) r.open += delta(t);
+    else if (d.slice(0, 7) === ym) { r.moved = true; if (t.type === 'IN') r.inQ += +t.qty; else if (t.type === 'OUT') r.outQ += +t.qty; else r.adj += +t.qty; }
+  }
+  for (const k in rows) { const r = rows[k]; r.close = r.open + r.inQ - r.outQ + r.adj; }
+  return rows;
+}
+
+/* ====== โหมดทดลอง: เก็บข้อมูลในเครื่อง (ใช้เมื่อยังไม่ได้ใส่ URL) ====== */
+function sampleTx() {
+  const tx = [], names = ['ทีม A','ทีม B','ทีม C'], now = new Date();
+  const d0 = new Date(now.getFullYear(), now.getMonth() - 1, 3);
+  const items = seedItems();
+  let n = 0;
+  const push = (it, type, qty, date, room, by, note) => tx.push({ id: 'S' + (++n), ts: new Date(date + 'T08:' + pad(n % 60) + ':00').toISOString(), date, itemId: it.id, type, qty, room: room || '', by, note: note || '', exp: '', void: false });
+  const ds = x => x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());
+  items.forEach((it, i) => push(it, 'ADJ', 6 + (i % 7) * 2, ds(d0), '', 'ตั้งยอดเริ่มต้น', 'นับสต็อก'));
+  for (let k = 0; k < 70; k++) {
+    const it = items[(k * 7) % items.length], dd = new Date(d0.getTime() + (k % 50) * 86400000);
+    if (dd > now) continue;
+    const rooms = defaultConfig().rooms[it.floor];
+    push(it, 'OUT', 1 + (k % 3), ds(dd), rooms[k % rooms.length], names[k % 3]);
+    if (k % 9 === 0) push(it, 'IN', 5, ds(dd), '', names[(k + 1) % 3], 'รับจากห้องยาใหญ่');
+  }
+  return tx;
+}
+const Local = {
+  load() { let d = LS.get('ads_demo', null); if (!d || !d.items) { d = { items: seedItems().map(i => Object.assign(i, { min: 5 })), tx: sampleTx(), config: defaultConfig() }; LS.set('ads_demo', d); } return d; },
+  save(d) { LS.set('ads_demo', d); },
+  pinOk(p) { return String(p) === '1234'; },
+  async call(action, p) {
+    const d = this.load();
+    const need = () => { if (!this.pinOk(p.pin)) throw new Error('รหัสผู้ดูแลไม่ถูกต้อง'); };
+    switch (action) {
+      case 'bootstrap': return { items: d.items, bal: calcBalances(d.tx), config: d.config, recent: d.tx.slice(-300) };
+      case 'checkPin': need(); return {};
+      case 'addTx': {
+        if (p.txs.some(t => t.type === 'ADJ')) need();
+        const saved = p.txs.map((t, i) => Object.assign({}, t, { id: 'L' + Date.now() + i, ts: new Date().toISOString(), void: false }));
+        d.tx.push(...saved); this.save(d); return { saved, bal: calcBalances(d.tx) };
+      }
+      case 'voidTx': {
+        const t = d.tx.find(x => x.id === p.id); if (!t) throw new Error('ไม่พบรายการ');
+        if (Date.now() - new Date(t.ts) > 30 * 60000) need();
+        t.void = true; t.voidBy = p.by; this.save(d); return { bal: calcBalances(d.tx) };
+      }
+      case 'history': { const ids = new Set(d.items.filter(i => i.floor === p.floor).map(i => i.id)); return { tx: d.tx.filter(t => String(t.date).slice(0, 7) === p.ym && ids.has(t.itemId)) }; }
+      case 'report': return { rows: calcReport(d.items, d.tx, p.ym) };
+      case 'saveItem': { need(); const i = d.items.findIndex(x => x.id === p.item.id); if (i >= 0) d.items[i] = p.item; else d.items.push(p.item); this.save(d); return { items: d.items }; }
+      case 'saveConfig': need(); d.config = p.config; this.save(d); return { config: d.config };
+    }
+    throw new Error('unknown action');
+  }
+};
+const Remote = {
+  async call(action, p) {
+    const res = await fetch(S.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action }, p)) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด');
+    return j;
+  }
+};
+async function api(action, p = {}, quiet) {
+  if (!quiet) $('#modalRoot').insertAdjacentHTML('beforeend', '<div class="loading" id="ld"><div class="spin"></div></div>');
+  try { return await (S.api ? Remote : Local).call(action, p); }
+  finally { const l = $('#ld'); if (l) l.remove(); }
+}
+
+/* ====== สถานะ ====== */
+const S = {
+  api: LS.get('ads_api', DEFAULT_API_URL) || '',
+  floor: LS.get('ads_floor', '6'), group: LS.get('ads_group', 'cold'), view: 'stock', q: '',
+  user: LS.get('ads_user', ''), names: LS.get('ads_names', []), pin: null,
+  items: [], bal: {}, config: defaultConfig(), recent: [],
+  sf: 'all', hYM: thisYM(), hType: 'all', rYM: thisYM(), rGroup: 'all', loaded: false
+};
+const itemById = id => S.items.find(i => i.id === id);
+const floorItems = (g) => S.items.filter(i => i.floor === S.floor && (g === 'all' || i.group === g)).sort((a, b) => (a.group > b.group ? 1 : a.group < b.group ? -1 : 0) || a.order - b.order);
+const status = it => { const b = S.bal[it.id] || 0; return b <= 0 ? 'zero' : (it.min > 0 && b <= it.min) ? 'low' : ''; };
+
+function toast(msg, err) {
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), err ? 3800 : 2200);
+}
+function rememberName(n) {
+  n = n.trim(); if (!n) return;
+  S.user = n; LS.set('ads_user', n);
+  S.names = [n, ...S.names.filter(x => x !== n)].slice(0, 12); LS.set('ads_names', S.names);
+  renderWho();
+}
+function renderWho() { $('#who').textContent = S.user; $('#who').hidden = !S.user; }
+
+/* ====== Modal ====== */
+function openSheet(html, onMount) {
+  const root = $('#modalRoot');
+  const ov = document.createElement('div'); ov.className = 'overlay';
+  ov.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>';
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  const close = () => ov.remove();
+  ov.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
+  root.appendChild(ov);
+  if (onMount) onMount(ov.querySelector('.sheet'), close);
+  return close;
+}
+function confirmBox(title, msg, okText, danger) {
+  return new Promise(res => {
+    openSheet(`<div class="sheet-h"><h3>${esc(title)}</h3></div><p>${esc(msg)}</p><div class="btns"><button class="btn ghost" data-r="0">ยกเลิก</button><button class="btn ${danger ? 'red' : ''}" data-r="1">${esc(okText)}</button></div>`,
+      (el, close) => el.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => { close(); res(b.dataset.r === '1'); })));
+  });
+}
+function askPin() {
+  if (S.pin) return Promise.resolve(S.pin);
+  return new Promise(res => {
+    openSheet(`<div class="sheet-h"><h3>รหัสผู้ดูแล</h3><button class="x" data-close aria-label="ปิด">×</button></div>
+      <p class="muted">${S.api ? 'ใส่ PIN ผู้ดูแลระบบ' : 'โหมดทดลอง: PIN คือ 1234'}</p>
+      <form id="pf"><div class="field"><input class="inp num" id="pinI" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"></div><button class="btn block">ยืนยัน</button></form>`,
+      (el, close) => {
+        const i = el.querySelector('#pinI'); setTimeout(() => i.focus(), 50);
+        el.querySelector('#pf').addEventListener('submit', async e => {
+          e.preventDefault();
+          try { await api('checkPin', { pin: i.value }); S.pin = i.value; close(); res(S.pin); }
+          catch (err) { toast(err.message, true); i.select(); }
+        });
+      });
+  });
+}
+function askName() {
+  return new Promise(res => {
+    openSheet(`<div class="sheet-h"><h3>ชื่อผู้ใช้ / ทีม</h3><button class="x" data-close aria-label="ปิด">×</button></div>
+      <p class="muted">ไม่บังคับ — ถ้าเว้นว่าง ระบบลงว่า "ทีมผู้รับผิดชอบ" ให้อัตโนมัติ</p>
+      <form id="nf"><div class="field"><input class="inp" id="nmI" list="nmL" value="${esc(S.user)}" placeholder="เช่น ปู / ทีมห้อง 503"><datalist id="nmL">${S.names.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div><button class="btn block">บันทึก</button></form>`,
+      (el, close) => el.querySelector('#nf').addEventListener('submit', e => { e.preventDefault(); const v = el.querySelector('#nmI').value.trim(); if (v) rememberName(v); else { S.user = ''; LS.set('ads_user', ''); renderWho(); } close(); res(v); }));
+  });
+}
+
+/* ====== หน้า คลังยา ====== */
+const ICON_COLD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>';
+const ICON_BOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>';
+function renderStock() {
+  const byG = g => floorItems(g).filter(i => i.active !== false);
+  const all = byG(S.group);
+  const q = S.q.trim().toLowerCase();
+  const nLow = all.filter(i => status(i) === 'low').length, nZero = all.filter(i => status(i) === 'zero').length;
+  let list = q ? all.filter(i => (i.name + ' ' + i.code).toLowerCase().includes(q)) : all;
+  if (S.sf !== 'all') list = list.filter(i => status(i) === S.sf);
+  const stat = (k, n, label, cls) => `<button class="stat ${cls} ${S.sf === k ? 'on' : ''}" data-sf="${k}"><b class="num">${n}</b><span>${label}</span></button>`;
+  $('#view').innerHTML = `
+    ${S.api ? '' : '<div class="banner"><b>โหมดทดลอง</b> — รายการด้านล่างเป็นตัวอย่าง ข้อมูลเก็บในเครื่องนี้เท่านั้น เชื่อม Google Sheets ได้ที่เมนู "ตั้งค่า"</div>'}
+    <div class="stats">${stat('all', all.length, 'ทั้งหมด', '')}${stat('low', nLow, 'ใกล้หมด', 'sLow')}${stat('zero', nZero, 'หมด', 'sZero')}</div>
+    <input class="search" id="q" type="search" placeholder="ค้นหาชื่อ / รหัสยา" value="${esc(S.q)}">
+    <div class="chips gchips">
+      <button class="chip cg-cold ${S.group === 'cold' ? 'on' : ''}" data-g="cold">${ICON_COLD}ยาเย็น <span class="cn">${byG('cold').length}</span></button>
+      <button class="chip cg-box ${S.group === 'box' ? 'on' : ''}" data-g="box">${ICON_BOX}ยากล่อง <span class="cn">${byG('box').length}</span></button>
+    </div>
+    <div class="sechead"><i class="dot g-${S.group}"></i>${GROUPS[S.group]} · ชั้น ${esc(S.floor)}</div>
+    <div class="list">${list.length ? list.map(i => { const st = status(i) || 'ok'; return `
+      <div class="box g-${i.group}">
+        <div class="qb qb-${st}"><b class="num">${S.bal[i.id] || 0}</b><span>${esc(i.unit)}</span></div>
+        <div class="nm">${esc(i.name)}<small>${esc(i.code)}${i.min > 0 ? ' · ขั้นต่ำ ' + esc(i.min) : ''}${st === 'zero' ? ' · หมด' : st === 'low' ? ' · ใกล้หมด' : ''}</small></div>
+        <button class="mg" data-id="${esc(i.id)}">จัดการ</button>
+      </div>`; }).join('') : `<div class="empty">${S.loaded ? (S.sf !== 'all' ? 'ไม่มีรายการในกลุ่มนี้' : 'ไม่พบรายการยา') : 'กำลังโหลด…'}</div>`}</div>`;
+  $('#view').querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { S.group = b.dataset.g; LS.set('ads_group', S.group); renderStock(); }));
+  $('#view').querySelectorAll('[data-sf]').forEach(b => b.addEventListener('click', () => { S.sf = S.sf === b.dataset.sf ? 'all' : b.dataset.sf; renderStock(); }));
+  const qi = $('#q'); qi.addEventListener('input', () => { S.q = qi.value; const pos = qi.selectionStart; renderStock(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); });
+  $('#view').querySelectorAll('.mg').forEach(b => b.addEventListener('click', () => openItem(b.dataset.id, 'OUT')));
+}
+
+async function openItem(id, mode) {
+  const it = itemById(id); if (!it) return;
+  const rooms = (S.config.rooms && S.config.rooms[it.floor]) || [];
+  const lastRoom = LS.get('ads_room_' + it.floor, '');
+  const hist = S.recent.filter(t => t.itemId === id).slice(-8).reverse();
+  const lastExp = S.recent.filter(t => t.itemId === id && t.type === 'IN' && !t.void && t.exp).slice(-1)[0];
+  const html = `
+    <div class="sheet-h"><div><div class="muted">${esc(it.code)} · ชั้น ${esc(it.floor)} · ${GROUPS[it.group]}</div><h3>${esc(it.name)}</h3></div><button class="x" data-close aria-label="ปิด">×</button></div>
+    <div class="balbig"><b class="num" id="bb">${S.bal[id] || 0}</b><span>${esc(it.unit)} คงเหลือ</span>${lastExp ? `<span class="muted" style="margin-left:auto">ล็อตล่าสุดหมดอายุ ${thDate(lastExp.exp)}</span>` : ''}</div>
+    <div class="tabs2" id="mt"><button data-m="OUT">ตัดใช้</button><button data-m="IN">รับเข้า</button><button data-m="ADJ">ปรับยอด</button></div>
+    <form id="tf">
+      <div class="field"><label id="qlab">จำนวน</label>
+        <div class="qtyrow"><input class="inp num qtyin" id="qty" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="qunit">${esc(it.unit)}</span></div>
+        <div class="muted" id="qhint"></div></div>
+      <div class="field" id="fRoom"><label>ห้อง</label><select class="inp" id="room"><option value="">— ไม่ระบุ —</option>${rooms.map(r => `<option ${r === lastRoom ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+      <div class="field" id="fExp" hidden><label>วันหมดอายุของล็อตที่รับ (ถ้ามี)</label><input class="inp" id="exp" type="date"></div>
+      <div class="field"><label>วันที่</label><input class="inp" id="dt" type="date" value="${today()}" max="${today()}"></div>
+      <div class="field"><label>หมายเหตุ</label><input class="inp" id="note" placeholder="เช่น HN / ชื่อผ่าตัด / เหตุผล"></div>
+      <button class="btn block" id="sv">บันทึก</button>
+    </form>
+    <h3>ล่าสุด</h3>
+    <div>${hist.length ? hist.map(txRow).join('') : '<p class="muted">ยังไม่มีรายการ</p>'}</div>`;
+  openSheet(html, (el, close) => {
+    let m = mode;
+    const q = el.querySelector('#qty');
+    const setMode = mm => {
+      m = mm;
+      el.querySelectorAll('#mt button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+      el.querySelector('#fRoom').hidden = m !== 'OUT';
+      el.querySelector('#fExp').hidden = m !== 'IN';
+      el.querySelector('#qlab').textContent = m === 'ADJ' ? 'จำนวนที่นับได้จริง' : m === 'IN' ? 'จำนวนรับเข้า' : 'จำนวนที่ใช้';
+      el.querySelector('#sv').textContent = m === 'ADJ' ? 'บันทึกยอดนับ (ต้องใช้ PIN)' : m === 'IN' ? 'บันทึกรับเข้า' : 'บันทึกตัดใช้';
+      q.value = m === 'ADJ' ? String(S.bal[id] || 0) : ''; hint(); q.focus();
+    };
+    const hint = () => {
+      if (q.value === '') { el.querySelector('#qhint').textContent = m === 'OUT' ? `คงเหลือ ${S.bal[id] || 0}` : ''; return; }
+      const v = Math.floor(+q.value || 0), b = S.bal[id] || 0;
+      el.querySelector('#qhint').textContent = m === 'ADJ' ? `ต่างจากระบบ ${v - b >= 0 ? '+' : ''}${v - b}` : m === 'OUT' ? (v > b ? 'ใช้มากกว่ายอดคงเหลือในระบบ' : `เหลือหลังตัด ${b - v}`) : `ยอดหลังรับ ${b + v}`;
+    };
+    q.addEventListener('input', hint);
+    q.addEventListener('input', () => { const c = q.value.replace(/[^0-9]/g, ''); if (c !== q.value) q.value = c; hint(); });
+    q.addEventListener('focus', () => q.select());
+    el.querySelectorAll('#mt button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+    el.querySelectorAll('[data-void]').forEach(b => b.addEventListener('click', () => { close(); voidTx(b.dataset.void); }));
+    setMode(m);
+    el.querySelector('#tf').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (q.value === '') { q.focus(); return toast('กรุณากรอกจำนวน', true); }
+      const v = Math.floor(+q.value), by = S.user || TEAM, date = el.querySelector('#dt').value || today();
+      if (!(v >= 0) || (m !== 'ADJ' && v <= 0)) return toast('จำนวนไม่ถูกต้อง', true);
+      let tx = { itemId: id, type: m, qty: v, date, by, room: m === 'OUT' ? el.querySelector('#room').value : '', note: el.querySelector('#note').value.trim(), exp: m === 'IN' ? el.querySelector('#exp').value : '' };
+      const p = {};
+      if (m === 'ADJ') {
+        const d = v - (S.bal[id] || 0); if (d === 0) return toast('ยอดตรงกับระบบแล้ว');
+        tx.qty = d; tx.note = tx.note || 'ปรับยอดจากการนับ'; p.pin = await askPin(); if (!p.pin) return;
+      }
+      if (m === 'OUT' && v > (S.bal[id] || 0) && !(await confirmBox('ยอดไม่พอ', 'จำนวนที่ตัดมากกว่ายอดคงเหลือในระบบ ยืนยันบันทึกหรือไม่?', 'บันทึก'))) return;
+      try {
+        const r = await api('addTx', Object.assign(p, { txs: [tx] }));
+        S.bal = r.bal; S.recent.push(...r.saved);
+        if (tx.room) LS.set('ads_room_' + it.floor, tx.room);
+        close(); toast(`${m === 'OUT' ? 'ตัดใช้' : TYPES[m]} ${it.name} ${m === 'ADJ' ? (tx.qty > 0 ? '+' : '') + tx.qty : v} ${it.unit} แล้ว`); render();
+      } catch (err) { toast(err.message, true); }
+    });
+  });
+}
+
+function txRow(t) {
+  const it = itemById(t.itemId) || { name: t.itemId, unit: '' };
+  const sign = t.type === 'IN' ? '+' : t.type === 'OUT' ? '−' : (+t.qty > 0 ? '+' : '−');
+  const qty = Math.abs(+t.qty);
+  const meta = [thDate(t.date) + ' ' + thTime(t.ts), t.room && 'ห้อง ' + t.room, t.by, t.note, t.exp && 'Exp ' + thDate(t.exp)].filter(Boolean).map(esc).join(' · ');
+  return `<div class="tx ${t.void ? 'void' : ''}"><span class="badge b-${esc(t.type)}">${TYPES[t.type] || esc(t.type)}</span>
+    <div><div class="nm">${esc(it.name)}</div><div class="meta">${meta}${t.void ? ' · ยกเลิกแล้ว' : ''}</div></div>
+    <div style="text-align:right"><div class="tq num">${sign}${esc(qty)}</div>${t.void ? '' : `<button class="vx" data-void="${esc(t.id)}">ยกเลิก</button>`}</div></div>`;
+}
+async function voidTx(id) {
+  const t = S.recent.find(x => x.id === id) || (S.hist || []).find(x => x.id === id);
+  const it = t && itemById(t.itemId);
+  if (!(await confirmBox('ยกเลิกรายการ', `ยกเลิก ${t ? TYPES[t.type] + ' ' + (it ? it.name : '') + ' จำนวน ' + Math.abs(t.qty) : 'รายการนี้'}? (เกิน 30 นาทีต้องใช้ PIN)`, 'ยกเลิกรายการ', true))) return;
+  const p = { id, by: S.user || TEAM };
+  if (t && Date.now() - new Date(t.ts) > 30 * 60000) { p.pin = await askPin(); if (!p.pin) return; }
+  try {
+    const r = await api('voidTx', p); S.bal = r.bal;
+    [S.recent, S.hist || []].forEach(a => { const x = a.find(y => y.id === id); if (x) x.void = true; });
+    toast('ยกเลิกรายการแล้ว'); render();
+  } catch (err) { toast(err.message, true); }
+}
+
+/* ====== หน้า ประวัติ ====== */
+async function renderHistory(reload = true) {
+  $('#view').innerHTML = `<h2>ประวัติ ชั้น ${esc(S.floor)}</h2>
+    <div class="chips noprint" style="margin-bottom:8px"><input class="inp" style="max-width:190px" type="month" id="hm" value="${S.hYM}">
+    ${['all','OUT','IN','ADJ'].map(k => `<button class="chip ${S.hType === k ? 'on' : ''}" data-t="${k}">${k === 'all' ? 'ทั้งหมด' : TYPES[k]}</button>`).join('')}</div>
+    <div id="hl"><p class="muted">กำลังโหลด…</p></div>`;
+  $('#hm').addEventListener('change', e => { S.hYM = e.target.value || thisYM(); renderHistory(); });
+  $('#view').querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { S.hType = b.dataset.t; renderHistory(false); }));
+  if (reload || !S.hist || S.histKey !== S.floor + S.hYM) {
+    try { const r = await api('history', { ym: S.hYM, floor: S.floor }, true); S.hist = r.tx; S.histKey = S.floor + S.hYM; }
+    catch (err) { $('#hl').innerHTML = `<p class="muted">${esc(err.message)}</p>`; return; }
+  }
+  const list = S.hist.filter(t => S.hType === 'all' || t.type === S.hType).sort((a, b) => (b.date + b.ts).localeCompare(a.date + a.ts));
+  let html = '', last = '';
+  for (const t of list) { if (t.date !== last) { html += `<div class="daybar">${thDate(t.date)}</div>`; last = t.date; } html += txRow(t); }
+  $('#hl').innerHTML = list.length ? `<div class="card" style="padding:4px 14px 8px">${html}</div>` : '<div class="empty">ไม่มีรายการในเดือนนี้</div>';
+  $('#hl').querySelectorAll('[data-void]').forEach(b => b.addEventListener('click', () => voidTx(b.dataset.void)));
+}
+
+/* ====== หน้า รายงาน ====== */
+async function renderReport() {
+  $('#view').innerHTML = `<h2 class="noprint">รายงานประจำเดือน</h2>
+    <div class="chips noprint" style="margin-bottom:12px"><input class="inp" style="max-width:190px" type="month" id="rm" value="${S.rYM}">
+    ${['all','cold','box'].map(k => `<button class="chip ${S.rGroup === k ? 'on' : ''}" data-rg="${k}">${k === 'all' ? 'ทั้งหมด' : GROUPS[k]}</button>`).join('')}</div>
+    <div id="rp"><p class="muted">กำลังโหลด…</p></div>`;
+  $('#rm').addEventListener('change', e => { S.rYM = e.target.value || thisYM(); renderReport(); });
+  $('#view').querySelectorAll('[data-rg]').forEach(b => b.addEventListener('click', () => { S.rGroup = b.dataset.rg; renderReport(); }));
+  let rows;
+  try { rows = (await api('report', { ym: S.rYM }, true)).rows; } catch (err) { $('#rp').innerHTML = `<p class="muted">${esc(err.message)}</p>`; return; }
+  const groups = S.rGroup === 'all' ? ['cold', 'box'] : [S.rGroup];
+  const data = [];
+  const secs = groups.map(g => {
+    const its = floorItems(g).filter(i => i.active !== false || (rows[i.id] && (rows[i.id].moved || rows[i.id].close)));
+    const body = its.map(i => { const r = rows[i.id] || { open: 0, inQ: 0, outQ: 0, adj: 0, close: 0 }; data.push([GROUPS[g], i.code, i.name, i.unit, r.open, r.inQ, r.outQ, r.adj, r.close]);
+      return `<tr><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td>${esc(i.unit)}</td><td class="n">${r.open}</td><td class="n">${r.inQ || ''}</td><td class="n">${r.outQ || ''}</td><td class="n">${r.adj ? (r.adj > 0 ? '+' : '') + r.adj : ''}</td><td class="n c">${r.close}</td></tr>`; }).join('');
+    return `<div class="repsec"><h3>${GROUPS[g]} (${its.length} รายการ)</h3><div class="scroll"><table class="rep"><thead><tr><th>รหัส</th><th>รายการยา</th><th>หน่วย</th><th>ยกมา</th><th>รับเข้า</th><th>ใช้ไป</th><th>ปรับยอด</th><th>คงเหลือ</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
+  }).join('');
+  const title = `รายงานยาสำรอง กลุ่มงานวิสัญญี ชั้น ${S.floor}${S.rGroup === 'all' ? '' : ' (' + GROUPS[S.rGroup] + ')'}`;
+  $('#rp').innerHTML = `<div class="rep-head"><b>${esc(title)}</b><div class="muted">ประจำเดือน ${thMonth(S.rYM)} · ส่งห้องยาใหญ่</div></div>
+    <div class="btns noprint" style="margin-bottom:12px"><button class="btn" id="pr">พิมพ์ / PDF</button><button class="btn ghost" id="csv">ดาวน์โหลด Excel (CSV)</button><button class="btn ghost" id="cp">คัดลอกตาราง</button></div>
+    ${secs}
+    <div class="sign"><div>ลงชื่อ ......................................<br>ผู้จัดทำ</div><div>ลงชื่อ ......................................<br>หัวหน้ากลุ่มงานวิสัญญี</div><div>ลงชื่อ ......................................<br>ผู้รับ (ห้องยาใหญ่)</div></div>`;
+  const head = ['กลุ่ม','รหัส','รายการยา','หน่วย','ยกมา','รับเข้า','ใช้ไป','ปรับยอด','คงเหลือ'];
+  $('#pr').addEventListener('click', () => { try { window.print(); } catch (e) { toast('เปิดในเบราว์เซอร์เพื่อพิมพ์', true); } });
+  $('#csv').addEventListener('click', () => {
+    const csv = '﻿' + [[title], ['ประจำเดือน ' + thMonth(S.rYM)], head, ...data].map(r => r.map(c => /[",\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\r\n');
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `AnesAgent_F${S.floor}_${S.rYM}.csv`; document.body.appendChild(a); a.click(); a.remove(); }
+    catch (e) { toast('ดาวน์โหลดไม่ได้ ใช้ปุ่มคัดลอกแทน', true); }
+  });
+  $('#cp').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText([head, ...data].map(r => r.join('\t')).join('\n')); toast('คัดลอกแล้ว วางใน Excel / Google Sheet ได้เลย'); }
+    catch (e) { toast('คัดลอกไม่สำเร็จ', true); }
+  });
+}
+
+/* ====== หน้า ตั้งค่า ====== */
+function renderSettings() {
+  $('#view').innerHTML = `<h2>ตั้งค่า</h2>
+    <div class="card">
+      <button class="setrow" id="sName"><span>ชื่อที่ลงในบันทึก (ไม่บังคับ)<br><small>${esc(S.user || TEAM)}</small></span>›</button>
+      <button class="setrow" id="sItems"><span>จัดการรายการยา<br><small>เพิ่ม/แก้ชื่อ หน่วย ยอดขั้นต่ำ ซ่อนรายการ (PIN)</small></span>›</button>
+      <button class="setrow" id="sCount"><span>นับสต็อก / ตั้งยอดเริ่มต้น<br><small>กรอกยอดนับจริงทีละหลายรายการ (PIN)</small></span>›</button>
+      <button class="setrow" id="sRooms"><span>รายชื่อห้อง<br><small>ชั้น 5: ${esc((S.config.rooms['5'] || []).join(', '))}<br>ชั้น 6: ${esc((S.config.rooms['6'] || []).join(', '))}</small></span>›</button>
+    </div>
+    <h3>การเชื่อมต่อข้อมูล</h3>
+    <div class="card">
+      <p class="muted" style="margin-top:0">${S.api ? 'เชื่อมกับ Google Sheet แล้ว — ทุกเครื่องเห็นยอดเดียวกัน' : 'ตอนนี้เป็นโหมดทดลอง ข้อมูลอยู่ในเครื่องนี้เท่านั้น วาง URL Web App ของ Google Apps Script เพื่อใช้งานจริง'}</p>
+      <div class="field"><label>Apps Script Web App URL</label><input class="inp" id="apiI" value="${esc(S.api)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div class="btns"><button class="btn" id="apiS">บันทึกและเชื่อมต่อ</button>${S.api ? '' : '<button class="btn ghost" id="demoR">ล้างข้อมูลทดลอง</button>'}</div>
+    </div>
+    <p class="muted" style="text-align:center;margin-top:20px">AnesAgent v${APP_VER}</p>`;
+  $('#sName').addEventListener('click', async () => { await askName(); renderSettings(); });
+  $('#sItems').addEventListener('click', async () => { if (await askPin()) manageItems(); });
+  $('#sCount').addEventListener('click', async () => { if (await askPin()) countStock(); });
+  $('#sRooms').addEventListener('click', async () => { if (await askPin()) editRooms(); });
+  $('#apiS').addEventListener('click', async () => {
+    const v = $('#apiI').value.trim();
+    if (v && !/^https:\/\/script\.google(usercontent)?\.com\//.test(v)) return toast('URL ต้องขึ้นต้นด้วย https://script.google.com/', true);
+    const old = S.api; S.api = v; S.pin = null;
+    try { await load(); LS.set('ads_api', v); toast(v ? 'เชื่อมต่อสำเร็จ' : 'กลับสู่โหมดทดลอง'); renderSettings(); }
+    catch (err) { S.api = old; toast('เชื่อมต่อไม่สำเร็จ: ' + err.message, true); }
+  });
+  const dr = $('#demoR'); if (dr) dr.addEventListener('click', async () => { if (await confirmBox('ล้างข้อมูลทดลอง', 'ลบข้อมูลตัวอย่างในเครื่องนี้และเริ่มใหม่ (ยอดเป็น 0)', 'ล้างข้อมูล', true)) { LS.set('ads_demo', { items: seedItems(), tx: [], config: defaultConfig() }); await load(); toast('ล้างข้อมูลแล้ว'); } });
+}
+function manageItems() {
+  const g = S.group;
+  const its = floorItems(g);
+  openSheet(`<div class="sheet-h"><div><div class="muted">ชั้น ${esc(S.floor)}</div><h3>รายการ${GROUPS[g]}</h3></div><button class="x" data-close aria-label="ปิด">×</button></div>
+    <p class="muted">สลับชั้น/กลุ่มได้ที่หน้าคลังยา แล้วกลับมาที่นี่</p>
+    <button class="btn block" id="addI" style="margin-bottom:8px">+ เพิ่มรายการยา</button>
+    ${its.map(i => `<button class="setrow" data-e="${esc(i.id)}"><span>${esc(i.code)} · ${esc(i.name)}<br><small>${esc(i.unit)} · ขั้นต่ำ ${esc(i.min || 0)}${i.active === false ? ' · ซ่อนอยู่' : ''}</small></span>แก้ไข</button>`).join('')}`,
+    (el, close) => {
+      el.querySelector('#addI').addEventListener('click', () => { close(); const n = its.length + 1; editItem({ id: '', floor: S.floor, group: g, code: (g === 'cold' ? 'A' : 'B') + String(n).padStart(3, '0'), name: '', unit: 'amp', min: 0, order: n, active: true }); });
+      el.querySelectorAll('[data-e]').forEach(b => b.addEventListener('click', () => { close(); editItem(Object.assign({}, itemById(b.dataset.e))); }));
+    });
+}
+function editItem(it) {
+  openSheet(`<div class="sheet-h"><h3>${it.id ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}</h3><button class="x" data-close aria-label="ปิด">×</button></div>
+    <form id="ef">
+      <div class="field"><label>รหัส</label><input class="inp" id="eC" value="${esc(it.code)}" ${it.id ? 'readonly' : ''}></div>
+      <div class="field"><label>ชื่อยา</label><input class="inp" id="eN" value="${esc(it.name)}" required></div>
+      <div class="field"><label>หน่วย</label><input class="inp" id="eU" value="${esc(it.unit)}" list="uL"><datalist id="uL">${['amp','vial','ขวด','หลอด','ซอง','อัน','nebule','tab'].map(u => `<option value="${u}">`).join('')}</datalist></div>
+      <div class="field"><label>ยอดขั้นต่ำ (แจ้งเตือนเมื่อเหลือเท่านี้หรือน้อยกว่า, 0 = ไม่เตือน)</label><input class="inp num" id="eM" type="number" inputmode="numeric" min="0" value="${esc(it.min || 0)}"></div>
+      <div class="field"><label>ลำดับแสดง</label><input class="inp num" id="eO" type="number" inputmode="numeric" value="${esc(it.order)}"></div>
+      <div class="field"><label><input type="checkbox" id="eA" ${it.active !== false ? 'checked' : ''}> แสดงในคลังยา</label></div>
+      <button class="btn block">บันทึก</button>
+    </form>`, (el, close) => el.querySelector('#ef').addEventListener('submit', async e => {
+      e.preventDefault();
+      const code = el.querySelector('#eC').value.trim();
+      const item = Object.assign(it, { code, name: el.querySelector('#eN').value.trim(), unit: el.querySelector('#eU').value.trim(), min: Math.max(0, +el.querySelector('#eM').value || 0), order: +el.querySelector('#eO').value || 0, active: el.querySelector('#eA').checked });
+      if (!item.name || !code) return toast('กรอกรหัสและชื่อยา', true);
+      if (!item.id) { item.id = it.floor + '-' + it.group + '-' + code; if (itemById(item.id)) return toast('รหัสนี้มีอยู่แล้ว', true); }
+      try { const r = await api('saveItem', { item, pin: S.pin }); S.items = r.items; close(); toast('บันทึกแล้ว'); render(); }
+      catch (err) { toast(err.message, true); }
+    }));
+}
+function editRooms() {
+  const r = S.config.rooms;
+  openSheet(`<div class="sheet-h"><h3>รายชื่อห้อง</h3><button class="x" data-close aria-label="ปิด">×</button></div>
+    <p class="muted">คั่นด้วยเครื่องหมายจุลภาค ( , )</p>
+    <form id="rf"><div class="field"><label>ชั้น 5</label><textarea class="inp" id="r5" rows="3">${esc((r['5'] || []).join(', '))}</textarea></div>
+    <div class="field"><label>ชั้น 6</label><textarea class="inp" id="r6" rows="3">${esc((r['6'] || []).join(', '))}</textarea></div>
+    <button class="btn block">บันทึก</button></form>`, (el, close) => el.querySelector('#rf').addEventListener('submit', async e => {
+      e.preventDefault();
+      const sp = v => v.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+      const config = Object.assign({}, S.config, { rooms: { '5': sp(el.querySelector('#r5').value), '6': sp(el.querySelector('#r6').value) } });
+      try { const x = await api('saveConfig', { config, pin: S.pin }); S.config = x.config; close(); toast('บันทึกแล้ว'); renderSettings(); }
+      catch (err) { toast(err.message, true); }
+    }));
+}
+function countStock() {
+  const its = floorItems(S.group).filter(i => i.active !== false);
+  openSheet(`<div class="sheet-h"><div><div class="muted">ชั้น ${esc(S.floor)} · ${GROUPS[S.group]}</div><h3>นับสต็อก</h3></div><button class="x" data-close aria-label="ปิด">×</button></div>
+    <p class="muted">กรอกยอดที่นับได้จริง ระบบจะบันทึก "ปรับยอด" เฉพาะรายการที่ไม่ตรง</p>
+    <form id="cf"><div class="field"><label>วันที่นับ</label><input class="inp" id="cd" type="date" value="${today()}" max="${today()}"></div>
+    ${its.map(i => `<div class="cnt"><div><b>${esc(i.name)}</b> <span class="muted">${esc(i.unit)}</span><div class="diff muted" id="d-${esc(i.id)}">ในระบบ ${S.bal[i.id] || 0}</div></div><input class="inp num" type="text" inputmode="numeric" pattern="[0-9]*" data-c="${esc(i.id)}" value="${S.bal[i.id] || 0}"></div>`).join('')}
+    <button class="btn block" style="margin-top:12px">บันทึกยอดนับ</button></form>`, (el, close) => {
+      el.querySelectorAll('[data-c]').forEach(inp => inp.addEventListener('input', () => { const d = Math.floor(+inp.value || 0) - (S.bal[inp.dataset.c] || 0); el.querySelector('#d-' + CSS.escape(inp.dataset.c)).textContent = `ในระบบ ${S.bal[inp.dataset.c] || 0}${d ? ' · ปรับ ' + (d > 0 ? '+' : '') + d : ''}`; }));
+      el.querySelector('#cf').addEventListener('submit', async e => {
+        e.preventDefault();
+        const date = el.querySelector('#cd').value || today();
+        const txs = [...el.querySelectorAll('[data-c]')].map(inp => ({ itemId: inp.dataset.c, d: Math.floor(+inp.value || 0) - (S.bal[inp.dataset.c] || 0) })).filter(x => x.d !== 0)
+          .map(x => ({ itemId: x.itemId, type: 'ADJ', qty: x.d, date, by: S.user || TEAM, room: '', note: 'นับสต็อก', exp: '' }));
+        if (!txs.length) { close(); return toast('ยอดตรงกับระบบทุกรายการ'); }
+        try { const r = await api('addTx', { txs, pin: S.pin }); S.bal = r.bal; S.recent.push(...r.saved); close(); toast(`ปรับยอด ${txs.length} รายการแล้ว`); render(); }
+        catch (err) { toast(err.message, true); }
+      });
+    });
+}
+
+/* ====== Router ====== */
+function render() {
+  document.querySelectorAll('#floorSeg button').forEach(b => b.classList.toggle('on', b.dataset.f === S.floor));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  ({ stock: renderStock, history: () => renderHistory(), report: renderReport, settings: renderSettings })[S.view]();
+}
+async function load() {
+  const r = await api('bootstrap');
+  S.items = r.items.map(i => Object.assign(i, { floor: String(i.floor), min: +i.min || 0, order: +i.order || 0, active: !(i.active === false || i.active === 'FALSE') }));
+  S.bal = r.bal; S.config = r.config && r.config.rooms ? r.config : defaultConfig(); S.recent = r.recent || []; S.loaded = true; S.hist = null;
+  render();
+}
+document.querySelectorAll('#floorSeg button').forEach(b => b.addEventListener('click', () => { S.floor = b.dataset.f; LS.set('ads_floor', S.floor); S.hist = null; render(); }));
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.v; render(); window.scrollTo(0, 0); }));
+$('#who').addEventListener('click', () => askName());
+$('#rf').addEventListener('click', async () => { const b = $('#rf'); b.classList.add('spin'); try { await load(); toast('อัปเดตข้อมูลล่าสุดแล้ว'); } catch (e) { toast('โหลดไม่สำเร็จ: ' + e.message, true); } finally { b.classList.remove('spin'); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.api && S.loaded) api('bootstrap', {}, true).then(r => { S.bal = r.bal; S.recent = r.recent || S.recent; if (S.view === 'stock') renderStock(); }).catch(() => {}); });
+
+renderWho(); render();
+load().catch(err => { toast('โหลดข้อมูลไม่สำเร็จ: ' + err.message, true); S.loaded = true; render(); });
+try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+</script>
+</body>
+</html>
