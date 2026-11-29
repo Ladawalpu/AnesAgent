@@ -28,7 +28,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0}
-html{font-size:17px;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{font-size:13.6px;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .inp,.search,select,textarea{font-size:max(16px,1rem)!important}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
@@ -252,7 +252,7 @@ body{padding-bottom:calc(5.8rem + env(safe-area-inset-bottom))}
 {
 /* ====== ตั้งค่า: วาง URL ของ Google Apps Script Web App ตรงนี้ (หรือกรอกในหน้า ตั้งค่า) ====== */
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzrZDqcrMnHf5dobt9wY3iQYx95U8rS37IvfvakPNgGvH5Zsf4MkTEHZtHfzqesZo5Lzg/exec';
-const APP_VER = '1.5.0';
+const APP_VER = '1.5.1';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
